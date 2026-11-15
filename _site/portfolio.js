@@ -317,6 +317,50 @@
     dialog.addEventListener("close", () => content.replaceChildren());
   }
 
+  function setupMobileNavigation() {
+    const toggle = byId("mobile-menu-toggle");
+    const dialog = byId("mobile-menu");
+    if (!toggle || !dialog) return;
+
+    const closeButton = dialog.querySelector(".mobile-menu-close");
+    const links = dialog.querySelectorAll("a");
+
+    function setExpanded(expanded) {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.setAttribute("aria-label", expanded ? "Close navigation" : "Open navigation");
+    }
+
+    function closeMenu() {
+      if (dialog.open) dialog.close();
+      setExpanded(false);
+    }
+
+    toggle.addEventListener("click", () => {
+      if (dialog.open) {
+        closeMenu();
+        return;
+      }
+      dialog.showModal();
+      setExpanded(true);
+    });
+
+    closeButton.addEventListener("click", closeMenu);
+    links.forEach((link) => link.addEventListener("click", closeMenu));
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      closeMenu();
+    });
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeMenu();
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closeMenu();
+    });
+    dialog.addEventListener("close", () => setExpanded(false));
+  }
+
   function setupScrollReveal() {
     if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const sections = document.querySelectorAll("[data-reveal]");
@@ -414,6 +458,7 @@
   renderSocials();
   renderProjects();
   renderHomeTools();
+  setupMobileNavigation();
   setupVideoDialog();
   setupScrollReveal();
   setupThemeControls();
